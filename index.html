@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenClaw Config Generator — Build config.json</title>
+  <meta name="description" content="Generate a valid OpenClaw config.json in your browser: pick a model provider, enable Telegram, Discord or CLI channels, and copy the CLI commands.">
+  <link rel="canonical" href="https://openclawagent.us/tools/openclaw-config-generator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenClawAgent">
+<meta property="og:title" content="OpenClaw Config Generator — Build config.json">
+<meta property="og:description" content="Generate a valid OpenClaw config.json in your browser: pick a model provider, enable Telegram, Discord or CLI channels, and copy the CLI commands.">
+<meta property="og:url" content="https://openclawagent.us/tools/openclaw-config-generator.html">
+<meta property="og:image" content="https://openclawagent.us/assets/og/openclaw-config-generator.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OpenClaw Config Generator — Build config.json">
+<meta name="twitter:description" content="Generate a valid OpenClaw config.json in your browser: pick a model provider, enable Telegram, Discord or CLI channels, and copy the CLI commands.">
+<meta name="twitter:image" content="https://openclawagent.us/assets/og/openclaw-config-generator.png">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261129">
+  <style>
+    .cg-wrap{max-width:880px;margin:0 auto}
+    .cg-field{margin:0 0 18px}
+    .cg-field label{display:block;font-weight:600;margin:0 0 6px;font-size:15px}
+    .cg-hint{font-size:13px;color:#a9a9bb;margin:6px 0 0}
+    .cg-input,.cg-select,.cg-area{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #2c2c3c;border-radius:8px;background:#14141c;color:#f2f2f7;font-size:14px;font-family:inherit}
+    .cg-area{min-height:210px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;white-space:pre;overflow:auto}
+    .cg-check{display:flex;align-items:center;gap:9px;font-size:15px;margin:0 0 10px}
+    .cg-check input{width:17px;height:17px;margin:0}
+    .cg-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    @media(max-width:720px){.cg-grid{grid-template-columns:1fr}}
+    .cg-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+    .cg-warn{background:rgba(255,196,0,.1);border-left:4px solid #ffc400;padding:12px 16px;border-radius:6px;margin:0 0 16px;font-size:14px}
+    .cg-warn ul{margin:6px 0 0;padding-left:20px}
+    .cg-out-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .cg-out-head h2{margin:0}
+    .cg-note{font-size:13px;color:#a9a9bb}
+    .cg-table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
+    .cg-table th,.cg-table td{border:1px solid #2c2c3c;padding:9px 11px;text-align:left;vertical-align:top}
+    .cg-table th{background:#171721}
+    .cg-table code{font-size:13px}
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "OpenClaw Config Generator",
+  "url": "https://openclawagent.us/tools/openclaw-config-generator.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "description": "Browser tool that builds a valid OpenClaw config.json and the matching openclaw config set commands.",
+  "dateModified": "2026-12-05",
+  "publisher": {
+    "@type": "Organization",
+    "name": "OpenClawAgent",
+    "url": "https://openclawagent.us/"
+  }
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Where does OpenClaw store config.json?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "OpenClaw keeps its configuration in the .openclaw directory inside your user account, for example ~/.openclaw on Linux and macOS. Back up that directory before you edit anything."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need an API key in config.json?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Hosted model providers need one. Set it with model.apiKey, or run openclaw config set model.apiKey \"sk-...\". A locally hosted model such as Ollama does not need a hosted provider key."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I restart OpenClaw after changing the config?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "If OpenClaw runs as a service, restart it with sudo systemctl restart openclaw. If you run it in Docker, restart the container instead."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is it safe to paste my API key into this generator?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The generator runs entirely in your browser and sends nothing to any server. The key is only used to build the text you see. Use the redact option before sharing the output, and avoid pasting keys on shared machines."
+      }
+    }
+  ]
+}
+</script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/favicon.png">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="../index.html">
+        <span class="logo">C</span>
+        OpenClawAgent
+      </a>
+      <nav class="nav-links">
+        <a href="../guides/index.html">Guides</a>
+        <a href="openclaw-config-generator.html">Tools</a>
+        <a href="../about.html" class="hide-mobile">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <article class="article">
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / Tools / Config generator</nav>
+    <h1>OpenClaw config.json generator</h1>
+    <p>Fill in the fields below and this tool builds a <code>config.json</code> that matches the settings OpenClaw documents, plus the exact <code>openclaw config set</code> commands for the same values. Everything runs in your browser — nothing is uploaded, and your API key never leaves this page.</p>
+
+    <div class="cg-wrap">
+      <div class="cg-warn" id="cg-warn" hidden>
+        <strong>Check these before you apply the config:</strong>
+        <ul id="cg-warn-list"></ul>
+      </div>
+
+      <h2>Model provider</h2>
+      <div class="cg-grid">
+        <div class="cg-field">
+          <label for="cg-provider">Provider</label>
+          <input class="cg-input" id="cg-provider" list="cg-providers" value="anthropic" autocomplete="off" spellcheck="false">
+          <datalist id="cg-providers">
+            <option value="anthropic"></option>
+          </datalist>
+          <p class="cg-hint">Use the exact provider string from your provider's OpenClaw guide.</p>
+        </div>
+        <div class="cg-field">
+          <label for="cg-model">Model ID</label>
+          <input class="cg-input" id="cg-model" value="claude-sonnet-4-5" autocomplete="off" spellcheck="false">
+          <p class="cg-hint">Model IDs change often — check your provider's current list.</p>
+        </div>
+      </div>
+      <div class="cg-field">
+        <label for="cg-key">API key <span class="cg-note">(optional)</span></label>
+        <input class="cg-input" id="cg-key" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+        <p class="cg-hint">Leave empty for a locally hosted model. Never paste a key on a shared machine.</p>
+      </div>
+
+      <h2>Channels</h2>
+      <label class="cg-check"><input type="checkbox" id="cg-cli" checked> Enable the CLI channel</label>
+      <label class="cg-check"><input type="checkbox" id="cg-tg"> Enable Telegram</label>
+      <div class="cg-field" id="cg-tg-wrap" hidden>
+        <label for="cg-tg-token">Telegram bot token</label>
+        <input class="cg-input" id="cg-tg-token" placeholder="123456:ABC-DEF..." autocomplete="off" spellcheck="false">
+      </div>
+      <label class="cg-check"><input type="checkbox" id="cg-dc"> Enable Discord</label>
+      <div class="cg-field" id="cg-dc-wrap" hidden>
+        <label for="cg-dc-token">Discord bot token</label>
+        <input class="cg-input" id="cg-dc-token" placeholder="MT..." autocomplete="off" spellcheck="false">
+      </div>
+
+      <h2>Permissions</h2>
+      <label class="cg-check"><input type="checkbox" id="cg-sandbox" checked> Run the agent in a sandbox</label>
+      <p class="cg-hint">Sandboxing is the safer default. Turn it off only if a skill you trust needs host access.</p>
+
+      <h2>Optional: schedule a task</h2>
+      <div class="cg-grid">
+        <div class="cg-field">
+          <label for="cg-cron">Schedule</label>
+          <select class="cg-select" id="cg-cron">
+            <option value="">No scheduled task</option>
+            <option value="0 9 * * *">Every morning at 9:00</option>
+            <option value="0 9,18 * * *">Twice a day, 9:00 and 18:00</option>
+            <option value="0 9 * * 1">Mondays at 9:00</option>
+            <option value="*/30 9-16 * * 1-5">Every 30 minutes, Mon–Fri 9:00–16:00</option>
+            <option value="0 2 * * *">Nightly at 2:00 (backups)</option>
+            <option value="custom">Custom cron expression</option>
+          </select>
+        </div>
+        <div class="cg-field">
+          <label for="cg-task">Task name</label>
+          <input class="cg-input" id="cg-task" value="morning-digest" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <div class="cg-field" id="cg-cron-wrap" hidden>
+        <label for="cg-cron-custom">Custom cron (minute hour day-of-month month day-of-week)</label>
+        <input class="cg-input" id="cg-cron-custom" placeholder="0 9 * * *" autocomplete="off" spellcheck="false">
+      </div>
+
+      <label class="cg-check" style="margin-top:20px"><input type="checkbox" id="cg-redact"> Redact secrets in the output</label>
+
+      <div class="cg-out-head">
+        <h2>config.json</h2>
+        <span class="cg-note">Copy it into your <code>.openclaw</code> directory, or apply the commands below.</span>
+      </div>
+      <textarea class="cg-area" id="cg-json" readonly spellcheck="false"></textarea>
+      <div class="cg-row">
+        <button class="btn btn-primary" id="cg-copy-json" type="button">Copy config.json</button>
+        <button class="btn btn-ghost" id="cg-download" type="button">Download config.json</button>
+      </div>
+
+      <div class="cg-out-head" style="margin-top:28px">
+        <h2>Equivalent CLI commands</h2>
+        <span class="cg-note">Same values, applied with <code>openclaw config set</code>.</span>
+      </div>
+      <textarea class="cg-area" id="cg-cli-out" readonly spellcheck="false" style="min-height:150px"></textarea>
+      <div class="cg-row">
+        <button class="btn btn-ghost" id="cg-copy-cli" type="button">Copy commands</button>
+      </div>
+      <p class="cg-note" id="cg-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <h2>How to apply this config</h2>
+    <ol>
+      <li>Back up your current setup first: <code>cp -r ~/.openclaw ~/.openclaw.bak.$(date +%Y%m%d)</code></li>
+      <li>Either save the JSON above as <code>config.json</code> inside <code>~/.openclaw</code>, or run the CLI commands.</li>
+      <li>Restart the agent so it picks up the new settings: <code>sudo systemctl restart openclaw</code> (or restart the container if you use Docker).</li>
+      <li>Send a test message on the channel you enabled to confirm it responds.</li>
+    </ol>
+
+    <h2>What each setting does</h2>
+    <table class="cg-table">
+      <thead>
+        <tr><th>Field</th><th>What it controls</th><th>Reference</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>model.provider</code></td><td>Which model provider the agent talks to.</td><td><a href="../guides/connect-openclaw-model-provider.html">Model provider guide</a></td></tr>
+        <tr><td><code>model.model</code></td><td>The specific model ID used for requests.</td><td><a href="../guides/configure-openclaw-config.html">config.json explained</a></td></tr>
+        <tr><td><code>model.apiKey</code></td><td>Credential for hosted providers. Not needed for a local model.</td><td><a href="../guides/connect-openclaw-model-provider.html">Model provider guide</a></td></tr>
+        <tr><td><code>channels.telegram.botToken</code></td><td>Token from BotFather for the Telegram channel.</td><td><a href="../guides/connect-openclaw-telegram-bot.html">Telegram guide</a></td></tr>
+        <tr><td><code>channels.discord.botToken</code></td><td>Token for the Discord bot channel.</td><td><a href="../guides/connect-openclaw-discord.html">Discord guide</a></td></tr>
+        <tr><td><code>channels.cli.enabled</code></td><td>Whether the agent accepts local CLI input.</td><td><a href="../guides/configure-openclaw-config.html">config.json explained</a></td></tr>
+        <tr><td><code>permissions.sandbox</code></td><td>Runs the agent inside a sandbox instead of on the host.</td><td><a href="../guides/openclaw-gateway-security.html">Gateway security</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2>FAQ</h2>
+    <h3>Where does OpenClaw store config.json?</h3>
+    <p>OpenClaw keeps its configuration in the <code>.openclaw</code> directory inside your user account — <code>~/.openclaw</code> on Linux and macOS. Back up that directory before you edit anything.</p>
+    <h3>Do I need an API key in config.json?</h3>
+    <p>Hosted model providers need one. Set it with <code>model.apiKey</code>, or run <code>openclaw config set model.apiKey "sk-..."</code>. A locally hosted model such as Ollama does not need a hosted provider key.</p>
+    <h3>How do I restart OpenClaw after changing the config?</h3>
+    <p>If OpenClaw runs as a service, restart it with <code>sudo systemctl restart openclaw</code>. If you run it in Docker, restart the container instead.</p>
+    <h3>Is it safe to paste my API key into this generator?</h3>
+    <p>The generator runs entirely in your browser and sends nothing to any server. The key is only used to build the text you see. Turn on the redact option before sharing the output, and avoid pasting keys on shared machines.</p>
+
+    <h2>Related guides</h2>
+    <ul>
+      <li><a href="../guides/configure-openclaw-config.html">OpenClaw config.json explained</a></li>
+      <li><a href="../guides/connect-openclaw-model-provider.html">Connect OpenClaw to a model provider</a></li>
+      <li><a href="../guides/connect-openclaw-telegram-bot.html">Connect OpenClaw to a Telegram bot</a></li>
+      <li><a href="../guides/connect-openclaw-discord.html">Connect OpenClaw to Discord</a></li>
+      <li><a href="../guides/schedule-openclaw-cron-tasks.html">Schedule OpenClaw tasks with cron</a></li>
+      <li><a href="../guides/backup-restore-openclaw.html">Backup and restore OpenClaw</a></li>
+    </ul>
+  </article>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="foot-grid">
+        <div>
+          <h4>OpenClawAgent</h4>
+          <p style="font-size:14px;color:#a9a9bb;max-width:340px;">Practical, tested guides for the OpenClaw open-source AI agent.</p>
+        </div>
+        <div>
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="../guides/install-openclaw-windows.html">Windows install</a></li>
+            <li><a href="../guides/run-openclaw-vps.html">VPS setup</a></li>
+            <li><a href="../guides/index.html">All guides</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Site</h4>
+          <ul>
+            <li><a href="openclaw-config-generator.html">Config generator</a></li>
+            <li><a href="../about.html">About</a></li>
+            <li><a href="../privacy-policy.html">Privacy policy</a></li>
+            <li><a href="../contact.html">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        © 2026 OpenClawAgent. All rights reserved. OpenClaw is a trademark of its respective owners.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var els = {
+      provider: $('cg-provider'), model: $('cg-model'), key: $('cg-key'),
+      cli: $('cg-cli'), tg: $('cg-tg'), tgToken: $('cg-tg-token'), tgWrap: $('cg-tg-wrap'),
+      dc: $('cg-dc'), dcToken: $('cg-dc-token'), dcWrap: $('cg-dc-wrap'),
+      sandbox: $('cg-sandbox'), cron: $('cg-cron'), cronCustom: $('cg-cron-custom'),
+      cronWrap: $('cg-cron-wrap'), task: $('cg-task'), redact: $('cg-redact'),
+      json: $('cg-json'), cliOut: $('cg-cli-out'), warn: $('cg-warn'),
+      warnList: $('cg-warn-list'), status: $('cg-status')
+    };
+
+    function secret(v, placeholder) {
+      if (!v) return '';
+      return els.redact.checked ? placeholder : v;
+    }
+
+    function cronValue() {
+      if (els.cron.value === 'custom') return els.cronCustom.value.trim();
+      return els.cron.value;
+    }
+
+    function build() {
+      var provider = els.provider.value.trim();
+      var model = els.model.value.trim();
+      var key = els.key.value.trim();
+      var tgOn = els.tg.checked, dcOn = els.dc.checked;
+      var tgToken = els.tgToken.value.trim(), dcToken = els.dcToken.value.trim();
+      var cfg = { model: {}, channels: {}, permissions: { sandbox: els.sandbox.checked } };
+      var warns = [];
+
+      if (provider) cfg.model.provider = provider;
+      else warns.push('No provider set — model.provider will be missing.');
+      if (model) cfg.model.model = model;
+      else warns.push('No model ID set — model.model will be missing.');
+      if (key) cfg.model.apiKey = secret(key, 'YOUR_API_KEY');
+      else if (provider && provider !== 'ollama') warns.push('No API key — hosted providers usually need model.apiKey.');
+
+      if (tgOn) {
+        cfg.channels.telegram = { botToken: secret(tgToken, 'YOUR_BOT_TOKEN'), enabled: true };
+        if (!tgToken) warns.push('Telegram is enabled but the bot token is empty.');
+      }
+      if (dcOn) {
+        cfg.channels.discord = { botToken: secret(dcToken, 'YOUR_BOT_TOKEN'), enabled: true };
+        if (!dcToken) warns.push('Discord is enabled but the bot token is empty.');
+      }
+      if (els.cli.checked) cfg.channels.cli = { enabled: true };
+      if (!Object.keys(cfg.channels).length) {
+        delete cfg.channels;
+        warns.push('No channel enabled — the agent will not accept any input.');
+      }
+      if (!els.sandbox.checked) warns.push('Sandbox is off — the agent runs with host access.');
+
+      var cmds = [];
+      if (provider) cmds.push('openclaw config set model.provider "' + provider + '"');
+      if (model) cmds.push('openclaw config set model.model "' + model + '"');
+      if (key) cmds.push('openclaw config set model.apiKey "' + secret(key, 'YOUR_API_KEY') + '"');
+      if (tgOn) {
+        cmds.push('openclaw config set channels.telegram.botToken "' + secret(tgToken, 'YOUR_BOT_TOKEN') + '"');
+        cmds.push('openclaw config set channels.telegram.enabled true');
+      }
+      if (dcOn) {
+        cmds.push('openclaw config set channels.discord.botToken "' + secret(dcToken, 'YOUR_BOT_TOKEN') + '"');
+        cmds.push('openclaw config set channels.discord.enabled true');
+      }
+      if (els.cli.checked) cmds.push('openclaw config set channels.cli.enabled true');
+      cmds.push('openclaw config set permissions.sandbox ' + (els.sandbox.checked ? 'true' : 'false'));
+
+      var cron = cronValue();
+      if (cron) {
+        if (!/^[\d*\/,\- ]+$/.test(cron) || cron.split(/\s+/).length !== 5) {
+          warns.push('Cron expression should have 5 fields: minute hour day-of-month month day-of-week.');
+        }
+        cmds.push('openclaw schedule add --cron "' + cron + '" --task "' + (els.task.value.trim() || 'task') + '"');
+      }
+
+      els.json.value = JSON.stringify(cfg, null, 2);
+      els.cliOut.value = cmds.join('\n');
+
+      if (warns.length) {
+        els.warnList.innerHTML = '';
+        warns.forEach(function (w) {
+          var li = document.createElement('li');
+          li.textContent = w;
+          els.warnList.appendChild(li);
+        });
+        els.warn.hidden = false;
+      } else {
+        els.warn.hidden = true;
+      }
+    }
+
+    function copy(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          els.status.textContent = label + ' copied to clipboard.';
+        }, function () { fallback(text, label); });
+      } else { fallback(text, label); }
+    }
+
+    function fallback(text, label) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); els.status.textContent = label + ' copied to clipboard.'; }
+      catch (e) { els.status.textContent = 'Copy failed — select the text and copy manually.'; }
+      document.body.removeChild(ta);
+    }
+
+    els.tg.addEventListener('change', function () { els.tgWrap.hidden = !els.tg.checked; build(); });
+    els.dc.addEventListener('change', function () { els.dcWrap.hidden = !els.dc.checked; build(); });
+    els.cron.addEventListener('change', function () {
+      els.cronWrap.hidden = els.cron.value !== 'custom';
+      build();
+    });
+    ['provider', 'model', 'key', 'tgToken', 'dcToken', 'task', 'cronCustom'].forEach(function (k) {
+      els[k].addEventListener('input', build);
+    });
+    ['cli', 'tg', 'dc', 'sandbox', 'redact'].forEach(function (k) {
+      els[k].addEventListener('change', build);
+    });
+
+    $('cg-copy-json').addEventListener('click', function () { copy(els.json.value, 'config.json'); });
+    $('cg-copy-cli').addEventListener('click', function () { copy(els.cliOut.value, 'Commands'); });
+    $('cg-download').addEventListener('click', function () {
+      var blob = new Blob([els.json.value], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'config.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 200);
+      els.status.textContent = 'config.json downloaded.';
+    });
+
+    build();
+  })();
+  </script>
+</body>
+</html>
